@@ -1,0 +1,56 @@
+==================
+Lexicon, tags list, command inheritance
+==================
+
+lexicon {
+  term Gateway { aliases "GateWay", "WarpGateway" }
+}
+
+command PauseAgent = OperatorRequest {
+  agent_id: String
+}
+
+struct X {
+  meta {
+    tags "a", "b", "c"
+  }
+  id: String
+}
+
+---
+
+(source_file
+  (lexicon_def
+    (lexicon_term_def
+      name: (identifier)
+      alias: (text
+        (string))
+      alias: (text
+        (string))))
+  (command_def
+    name: (identifier)
+    view: (ref
+      (path
+        (identifier)))
+    (field_def
+      name: (identifier)
+      type: (ref
+        (path
+          (identifier)))))
+  (struct_def
+    name: (identifier)
+    (struct_body
+      (meta_block
+        (meta_stmt
+          tag: (text
+            (string))
+          tag: (text
+            (string))
+          tag: (text
+            (string)))))
+    (struct_body
+      (field_def
+        name: (identifier)
+        type: (ref
+          (path
+            (identifier)))))))

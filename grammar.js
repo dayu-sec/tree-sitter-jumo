@@ -56,6 +56,7 @@ module.exports = grammar({
         $.region_def,
         $.view_impl_def,
         $.retry_policy_def,
+        $.lexicon_def,
         $.node_def,
         $.resource_def,
         $.network_def,
@@ -74,6 +75,7 @@ module.exports = grammar({
         seq("description", field("locale", $.locale), field("value", $.text)),
         seq("alias", field("locale", $.locale), field("value", $.text)),
         seq("tag", field("tag", $.text)),
+        seq("tags", field("tags", commaSep1(field("tag", $.text)))),
         $.setting,
       ),
 
@@ -266,9 +268,26 @@ module.exports = grammar({
     message_role: (_$) => choice("command", "query", "response", "ui"),
 
     // ── Command (legacy) ──────────────────────────────────────────
-    command_def: ($) => seq("command", field("name", $.identifier), "{", repeat(choice($.meta_block, $.command_field)), "}"),
+    command_def: ($) =>
+      seq(
+        "command",
+        field("name", $.identifier),
+        optional(seq("=", field("view", $.ref))),
+        "{",
+        repeat(choice($.meta_block, $.field_def)),
+        "}",
+      ),
 
-    command_field: ($) => field("name", $.identifier),
+    lexicon_def: ($) => seq("lexicon", "{", repeat($.lexicon_term_def), "}"),
+
+    lexicon_term_def: ($) =>
+      seq(
+        "term",
+        field("name", $.identifier),
+        "{",
+        optional(seq("aliases", field("aliases", commaSep1(field("alias", $.text))))),
+        "}",
+      ),
 
     // ── Actor ─────────────────────────────────────────────────────
     actor_def: ($) =>

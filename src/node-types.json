@@ -569,6 +569,16 @@
             "named": true
           }
         ]
+      },
+      "view": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -576,7 +586,7 @@
       "required": false,
       "types": [
         {
-          "type": "command_field",
+          "type": "field_def",
           "named": true
         },
         {
@@ -584,22 +594,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "command_field",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -2469,6 +2463,61 @@
     "fields": {}
   },
   {
+    "type": "lexicon_def",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "lexicon_term_def",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "lexicon_term_def",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "text",
+            "named": true
+          }
+        ]
+      },
+      "aliases": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ",",
+            "named": false
+          },
+          {
+            "type": "text",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "lifecycle_def",
     "named": true,
     "fields": {
@@ -2746,9 +2795,23 @@
         ]
       },
       "tag": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "text",
+            "named": true
+          }
+        ]
+      },
+      "tags": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ",",
+            "named": false
+          },
           {
             "type": "text",
             "named": true
@@ -4495,6 +4558,10 @@
           "named": true
         },
         {
+          "type": "lexicon_def",
+          "named": true
+        },
+        {
           "type": "lifecycle_def",
           "named": true
         },
@@ -5908,6 +5975,10 @@
     "named": false
   },
   {
+    "type": "aliases",
+    "named": false
+  },
+  {
     "type": "alt",
     "named": false
   },
@@ -6325,6 +6396,10 @@
     "named": false
   },
   {
+    "type": "lexicon",
+    "named": false
+  },
+  {
     "type": "lib",
     "named": false
   },
@@ -6697,7 +6772,15 @@
     "named": false
   },
   {
+    "type": "tags",
+    "named": false
+  },
+  {
     "type": "target",
+    "named": false
+  },
+  {
+    "type": "term",
     "named": false
   },
   {

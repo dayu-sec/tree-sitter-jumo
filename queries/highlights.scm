@@ -229,7 +229,6 @@
 
 (field_def name: (identifier) @property)
 (event_field name: (identifier) @property)
-(command_field name: (identifier) @property)
 (assignment name: (identifier) @property)
 (setting key: (path) @property)
 (object_property key: (identifier) @property)
