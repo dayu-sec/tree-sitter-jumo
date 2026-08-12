@@ -1833,6 +1833,32 @@
     }
   },
   {
+    "type": "flow_lane_def",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "participant": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "flow_stmt",
     "named": true,
     "fields": {
@@ -1883,6 +1909,10 @@
       "types": [
         {
           "type": "ensure_block",
+          "named": true
+        },
+        {
+          "type": "flow_lane_def",
           "named": true
         },
         {
@@ -4714,6 +4744,16 @@
           }
         ]
       },
+      "lane": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -4734,6 +4774,22 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "step_lane_stmt",
+    "named": true,
+    "fields": {
+      "lane": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -4770,6 +4826,10 @@
         },
         {
           "type": "on_block",
+          "named": true
+        },
+        {
+          "type": "step_lane_stmt",
           "named": true
         }
       ]
@@ -6385,6 +6445,10 @@
   },
   {
     "type": "lambda",
+    "named": false
+  },
+  {
+    "type": "lane",
     "named": false
   },
   {

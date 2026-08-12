@@ -9,10 +9,32 @@ This grammar targets `.mju` files and follows the current MoJu EBNF in `moju/doc
 It covers:
 
 - concepts: `struct`, `state`, `event`, `error`, `command`, `actor`
-- behavior: `lifecycle`, `flow`, `step`, `call`, `create`, `emit`, `on`
+- behavior: `lifecycle`, `flow`, `lane`, `step ... in ...`, `call`, `create`, `emit`, `on`
 - verification: `verify`, `given`, `mock`, `when`, `expect`
 - architecture: `layer`, `dependency_rule`, `module`, `depends`, `implements`
 - decisions: `decision`
+
+## Flow Swimlanes
+
+The grammar recognizes semantic flow swimlanes and step assignments:
+
+```mju
+flow CreateGateway {
+  lane Client for Control.CustomerServiceEngineer
+  lane GatewayService for Control.GatewayService
+
+  actor Control.CustomerServiceEngineer
+  trigger Control.CreateGateway
+
+  step CreateInstance in GatewayService {
+  }
+
+  step Confirm in Client {
+  }
+}
+```
+
+`lane Name for Participant` is a flow-level declaration. `step Name in Lane` references the declared lane by identifier. The legacy body form `step Name { lane LaneName }` remains part of the grammar for compatibility. Semantic checks such as duplicate lanes, supported participant kinds, and undeclared lane references are performed by `moju-core`, not Tree-sitter.
 
 ## Development
 

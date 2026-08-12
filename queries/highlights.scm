@@ -44,6 +44,8 @@
   "impl"
   "profile"
   "react"
+  "lane"
+  "in"
   "match"
   "retry_policy"
   "link"

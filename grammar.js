@@ -497,6 +497,7 @@ module.exports = grammar({
     flow_stmt: ($) =>
       choice(
         $.meta_block,
+        $.flow_lane_def,
         seq("actor", field("actor", $.ref)),
         seq("trigger", field("trigger", $.ref)),
         seq("depends", field("depends", $.ref_list)),
@@ -507,6 +508,8 @@ module.exports = grammar({
         $.react_block,
       ),
 
+    flow_lane_def: ($) => seq("lane", field("name", $.identifier), "for", field("participant", $.ref)),
+
     require_block: ($) => seq("require", "{", repeat($.condition), "}"),
 
     ensure_block: ($) => seq("ensure", "{", repeat($.condition), "}"),
@@ -515,13 +518,16 @@ module.exports = grammar({
       seq(
         "step",
         field("name", $.identifier),
+        optional(seq("in", field("lane", $.identifier))),
         optional(seq(arrow($), field("event", $.ref), optional("?"))),
         "{",
         repeat($.step_stmt),
         "}",
       ),
 
-    step_stmt: ($) => choice($.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block),
+    step_stmt: ($) => choice($.step_lane_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block),
+
+    step_lane_stmt: ($) => seq("lane", field("lane", $.identifier)),
 
     event_guard: ($) => seq("on", field("event", $.ref)),
 

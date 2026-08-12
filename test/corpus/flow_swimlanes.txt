@@ -1,0 +1,70 @@
+==================
+Flow swimlanes
+==================
+
+flow CreateGateway {
+  lane Client for Control.CustomerServiceEngineer
+  lane GatewayService for Control.GatewayService
+
+  actor Control.CustomerServiceEngineer
+  trigger Control.CreateGateway
+
+  step CreateInstance in GatewayService {
+    create Control.Gateway {
+    }
+  }
+
+  step Confirm -> Control.GatewayCreated? {
+    lane Client
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (flow_lane_def
+        (identifier)
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
+    (flow_stmt
+      (flow_lane_def
+        (identifier)
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
+    (flow_stmt
+      (ref
+        (path
+          (identifier)
+          (identifier))))
+    (flow_stmt
+      (ref
+        (path
+          (identifier)
+          (identifier))))
+    (flow_stmt
+      (step_def
+        (identifier)
+        (identifier)
+        (step_stmt
+          (create_stmt
+            (ref
+              (path
+                (identifier)
+                (identifier)))))))
+    (flow_stmt
+      (step_def
+        (identifier)
+        (ref
+          (path
+            (identifier)
+            (identifier)))
+        (step_stmt
+          (step_lane_stmt
+            (identifier)))))))

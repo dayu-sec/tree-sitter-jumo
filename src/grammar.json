@@ -4876,6 +4876,10 @@
           "name": "meta_block"
         },
         {
+          "type": "SYMBOL",
+          "name": "flow_lane_def"
+        },
+        {
           "type": "SEQ",
           "members": [
             {
@@ -4961,6 +4965,35 @@
         }
       ]
     },
+    "flow_lane_def": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "lane"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "participant",
+          "content": {
+            "type": "SYMBOL",
+            "name": "ref"
+          }
+        }
+      ]
+    },
     "require_block": {
       "type": "SEQ",
       "members": [
@@ -5031,6 +5064,31 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "STRING",
+                  "value": "in"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "lane",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
                   "type": "CHOICE",
                   "members": [
                     {
@@ -5092,6 +5150,10 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "step_lane_stmt"
+        },
+        {
+          "type": "SYMBOL",
           "name": "on_block"
         },
         {
@@ -5117,6 +5179,23 @@
         {
           "type": "SYMBOL",
           "name": "match_block"
+        }
+      ]
+    },
+    "step_lane_stmt": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "lane"
+        },
+        {
+          "type": "FIELD",
+          "name": "lane",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
         }
       ]
     },
