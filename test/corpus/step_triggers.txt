@@ -1,0 +1,35 @@
+==============================
+Entry and signal step triggers
+==============================
+
+flow GatewayOnboardingFlow {
+  step CreateInstance in CustomerServiceEngineer by AdminCreateGatewayInstance {
+  }
+
+  step InstallGatewayContainer in WarpGateway by GatewayContainerInstallRequested {
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (step_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (flow_stmt
+      (step_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))))

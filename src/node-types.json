@@ -4749,7 +4749,7 @@
         "required": false,
         "types": [
           {
-            "type": "identifier",
+            "type": "ref",
             "named": true
           }
         ]
@@ -4760,6 +4760,26 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "semantic": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "step_semantic",
+            "named": true
+          }
+        ]
+      },
+      "trigger": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ref",
             "named": true
           }
         ]
@@ -4777,6 +4797,22 @@
     }
   },
   {
+    "type": "step_input_stmt",
+    "named": true,
+    "fields": {
+      "inputs": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref_list",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "step_lane_stmt",
     "named": true,
     "fields": {
@@ -4791,6 +4827,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "step_semantic",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "step_stmt",
@@ -4826,6 +4867,10 @@
         },
         {
           "type": "on_block",
+          "named": true
+        },
+        {
+          "type": "step_input_stmt",
           "named": true
         },
         {
@@ -6252,6 +6297,10 @@
     "named": false
   },
   {
+    "type": "exit",
+    "named": false
+  },
+  {
     "type": "expand",
     "named": false
   },
@@ -6556,6 +6605,10 @@
     "named": false
   },
   {
+    "type": "normal",
+    "named": false
+  },
+  {
     "type": "not_created",
     "named": false
   },
@@ -6793,6 +6846,10 @@
   },
   {
     "type": "step",
+    "named": false
+  },
+  {
+    "type": "stop",
     "named": false
   },
   {

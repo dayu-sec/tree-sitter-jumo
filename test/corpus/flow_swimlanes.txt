@@ -51,7 +51,9 @@ flow CreateGateway {
     (flow_stmt
       (step_def
         (identifier)
-        (identifier)
+        (ref
+          (path
+            (identifier)))
         (step_stmt
           (create_stmt
             (ref

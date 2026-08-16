@@ -517,17 +517,23 @@ module.exports = grammar({
     step_def: ($) =>
       seq(
         "step",
+        optional(angle(field("semantic", $.step_semantic))),
         field("name", $.identifier),
-        optional(seq("in", field("lane", $.identifier))),
+        optional(seq("in", field("lane", $.ref))),
+        optional(seq("by", field("trigger", $.ref))),
         optional(seq(arrow($), field("event", $.ref), optional("?"))),
         "{",
         repeat($.step_stmt),
         "}",
       ),
 
-    step_stmt: ($) => choice($.step_lane_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block),
+    step_semantic: (_$) => choice("normal", "stop", "exit"),
+
+    step_stmt: ($) => choice($.step_lane_stmt, $.step_input_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block),
 
     step_lane_stmt: ($) => seq("lane", field("lane", $.identifier)),
+
+    step_input_stmt: ($) => seq("input", field("inputs", $.ref_list)),
 
     event_guard: ($) => seq("on", field("event", $.ref)),
 

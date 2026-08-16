@@ -1,0 +1,28 @@
+==================
+Step control semantics
+==================
+
+flow Controlled {
+  trigger Start
+  step<stop> Finish {
+  }
+  step<exit> Cancel {
+  }
+}
+
+---
+(source_file
+  (flow_def
+    name: (identifier)
+    (flow_stmt
+      trigger: (ref
+        (path
+          (identifier))))
+    (flow_stmt
+      (step_def
+        semantic: (step_semantic)
+        name: (identifier)))
+    (flow_stmt
+      (step_def
+        semantic: (step_semantic)
+        name: (identifier)))))
