@@ -5254,6 +5254,10 @@
         {
           "type": "SYMBOL",
           "name": "match_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "next_stmt"
         }
       ]
     },
@@ -5765,6 +5769,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "next_stmt"
+        },
+        {
+          "type": "SYMBOL",
           "name": "create_stmt"
         },
         {
@@ -5820,6 +5828,23 @@
         {
           "type": "STRING",
           "value": "goto"
+        },
+        {
+          "type": "FIELD",
+          "name": "step",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        }
+      ]
+    },
+    "next_stmt": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "next"
         },
         {
           "type": "FIELD",

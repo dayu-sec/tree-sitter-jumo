@@ -34,6 +34,10 @@
         {
           "type": "match_block",
           "named": true
+        },
+        {
+          "type": "next_stmt",
+          "named": true
         }
       ]
     }
@@ -3163,6 +3167,22 @@
     }
   },
   {
+    "type": "next_stmt",
+    "named": true,
+    "fields": {
+      "step": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "node_def",
     "named": true,
     "fields": {
@@ -4863,6 +4883,10 @@
         },
         {
           "type": "match_block",
+          "named": true
+        },
+        {
+          "type": "next_stmt",
           "named": true
         },
         {
@@ -6590,6 +6614,10 @@
   },
   {
     "type": "network",
+    "named": false
+  },
+  {
+    "type": "next",
     "named": false
   },
   {

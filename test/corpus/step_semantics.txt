@@ -4,9 +4,15 @@ Step control semantics
 
 flow Controlled {
   trigger Start
+  step<normal> Begin {
+    next Finish
+  }
   step<stop> Finish {
   }
   step<exit> Cancel {
+    on Cancelled {
+      goto Finish
+    }
   }
 }
 
@@ -21,8 +27,23 @@ flow Controlled {
     (flow_stmt
       (step_def
         semantic: (step_semantic)
+        name: (identifier)
+        (step_stmt
+          (next_stmt
+            step: (identifier)))))
+    (flow_stmt
+      (step_def
+        semantic: (step_semantic)
         name: (identifier)))
     (flow_stmt
       (step_def
         semantic: (step_semantic)
-        name: (identifier)))))
+        name: (identifier)
+        (step_stmt
+          (on_block
+            event: (ref
+              (path
+                (identifier)))
+            (action_stmt
+              (goto_stmt
+                step: (identifier)))))))))
