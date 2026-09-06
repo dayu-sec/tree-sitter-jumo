@@ -38,6 +38,10 @@
         {
           "type": "next_stmt",
           "named": true
+        },
+        {
+          "type": "receive_stmt",
+          "named": true
         }
       ]
     }
@@ -3642,6 +3646,32 @@
     "fields": {}
   },
   {
+    "type": "receive_stmt",
+    "named": true,
+    "fields": {
+      "source": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "ref",
     "named": true,
     "fields": {},
@@ -4891,6 +4921,10 @@
         },
         {
           "type": "on_block",
+          "named": true
+        },
+        {
+          "type": "receive_stmt",
           "named": true
         },
         {
@@ -6742,6 +6776,10 @@
   },
   {
     "type": "read",
+    "named": false
+  },
+  {
+    "type": "receive",
     "named": false
   },
   {

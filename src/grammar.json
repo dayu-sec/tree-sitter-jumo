@@ -5258,6 +5258,10 @@
         {
           "type": "SYMBOL",
           "name": "next_stmt"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "receive_stmt"
         }
       ]
     },
@@ -5790,6 +5794,10 @@
         {
           "type": "SYMBOL",
           "name": "match_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "receive_stmt"
         }
       ]
     },
@@ -5852,6 +5860,35 @@
           "content": {
             "type": "SYMBOL",
             "name": "identifier"
+          }
+        }
+      ]
+    },
+    "receive_stmt": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "receive"
+        },
+        {
+          "type": "FIELD",
+          "name": "target",
+          "content": {
+            "type": "SYMBOL",
+            "name": "ref"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "from"
+        },
+        {
+          "type": "FIELD",
+          "name": "source",
+          "content": {
+            "type": "SYMBOL",
+            "name": "ref"
           }
         }
       ]
