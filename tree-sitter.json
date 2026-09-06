@@ -1,9 +1,9 @@
 {
   "grammars": [
     {
-      "name": "moju",
-      "camelcase": "Moju",
-      "scope": "source.moju",
+      "name": "jumo",
+      "camelcase": "Jumo",
+      "scope": "source.jumo",
       "path": ".",
       "file-types": ["mju"]
     }
@@ -11,6 +11,6 @@
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "Tree-sitter grammar for MoJu design language"
+    "description": "Tree-sitter grammar for Jumo design language"
   }
 }

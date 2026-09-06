@@ -1,12 +1,12 @@
-//! This crate provides MoJu language support for the [tree-sitter][] parsing library.
+//! This crate provides Jumo language support for the [tree-sitter][] parsing library.
 //!
 //! Typically, you will use the [language][language func] function to add this language to a
-//! tree-sitter [Parser][], and then use the parser to parse MoJu code:
+//! tree-sitter [Parser][], and then use the parser to parse Jumo code:
 //!
 //! ```
 //! let code = r#"struct Order { unique id }"#;
 //! let mut parser = tree_sitter::Parser::new();
-//! parser.set_language(&tree_sitter_moju::language()).expect("Error loading MoJu grammar");
+//! parser.set_language(&tree_sitter_jumo::language()).expect("Error loading Jumo grammar");
 //! let tree = parser.parse(code, None).unwrap();
 //! ```
 //!
@@ -18,14 +18,14 @@
 use tree_sitter::Language;
 
 extern "C" {
-    fn tree_sitter_moju() -> Language;
+    fn tree_sitter_jumo() -> Language;
 }
 
 /// Get the tree-sitter [Language][] for this grammar.
 ///
 /// [Language]: https://docs.rs/tree-sitter/*/tree_sitter/struct.Language.html
 pub fn language() -> Language {
-    unsafe { tree_sitter_moju() }
+    unsafe { tree_sitter_jumo() }
 }
 
 /// The content of the [`node-types.json`][] file for this grammar.
@@ -42,6 +42,6 @@ mod tests {
         let mut parser = tree_sitter::Parser::new();
         parser
             .set_language(&super::language())
-            .expect("Error loading MoJu grammar");
+            .expect("Error loading Jumo grammar");
     }
 }

@@ -5,7 +5,7 @@ const angle = (rule) => seq("<", rule, ">");
 const arrow = ($) => choice("->", "→");
 
 module.exports = grammar({
-  name: "moju",
+  name: "jumo",
 
   extras: ($) => [/\s/, $.comment],
 
@@ -529,7 +529,7 @@ module.exports = grammar({
 
     step_semantic: (_$) => choice("normal", "stop", "exit"),
 
-    step_stmt: ($) => choice($.step_lane_stmt, $.step_input_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block, $.next_stmt),
+    step_stmt: ($) => choice($.step_lane_stmt, $.step_input_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block, $.next_stmt, $.receive_stmt),
 
     step_lane_stmt: ($) => seq("lane", field("lane", $.identifier)),
 
@@ -567,13 +567,15 @@ module.exports = grammar({
 
     on_block: ($) => seq("on", field("event", $.ref), optional(seq("when", field("condition", $.condition))), "{", repeat($.action_stmt), "}"),
 
-    action_stmt: ($) => choice($.change_stmt, $.goto_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.call_stmt, $.ensure_block, $.match_block),
+    action_stmt: ($) => choice($.change_stmt, $.goto_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.call_stmt, $.ensure_block, $.match_block, $.receive_stmt),
 
     change_stmt: ($) => seq("change", field("target", $.path), "+=", field("value", $.expr)),
 
     goto_stmt: ($) => seq("goto", field("step", $.identifier)),
 
     next_stmt: ($) => seq("next", field("step", $.identifier)),
+
+    receive_stmt: ($) => seq("receive", field("target", $.ref), "from", field("source", $.ref)),
 
     match_block: ($) => seq("match", "{", repeat($.match_arm), "}"),
 

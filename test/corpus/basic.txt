@@ -1,5 +1,5 @@
 ==================
-Basic MoJu
+Basic Jumo
 ==================
 
 struct Order {

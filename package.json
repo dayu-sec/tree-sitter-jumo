@@ -1,13 +1,13 @@
 {
-  "name": "tree-sitter-moju",
+  "name": "tree-sitter-jumo",
   "version": "0.1.0",
-  "description": "Tree-sitter grammar for MoJu design language",
+  "description": "Tree-sitter grammar for Jumo design language",
   "main": "bindings/node",
   "types": "bindings/node",
   "keywords": [
     "tree-sitter",
     "parser",
-    "moju"
+    "jumo"
   ],
   "files": [
     "grammar.js",
@@ -35,7 +35,7 @@
   },
   "tree-sitter": [
     {
-      "scope": "source.moju",
+      "scope": "source.jumo",
       "file-types": [
         "mju"
       ],

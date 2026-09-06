@@ -1,4 +1,4 @@
-; MoJu Syntax Highlighting Queries
+; Jumo Syntax Highlighting Queries
 
 [
   "struct"
