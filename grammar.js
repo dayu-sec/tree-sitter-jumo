@@ -343,7 +343,6 @@ module.exports = grammar({
       seq(
         "storage",
         field("name", $.identifier),
-        angle(field("kind", $.storage_kind)),
         "for",
         field("target", $.storage_target_list),
         "{",
@@ -359,7 +358,13 @@ module.exports = grammar({
 
     storage_kind: (_$) => choice("table", "document", "key_value", "queue", "object", "search", "graph", "cache"),
 
-    storage_stmt: ($) => choice($.meta_block, seq("durability", field("durability", $.durability_kind)), $.setting),
+    storage_stmt: ($) =>
+      choice(
+        $.meta_block,
+        seq("kind", field("kind", $.storage_kind)),
+        seq("durability", field("durability", $.durability_kind)),
+        $.setting,
+      ),
 
     durability_kind: (_$) => choice("transient", "persistent", "derived"),
 

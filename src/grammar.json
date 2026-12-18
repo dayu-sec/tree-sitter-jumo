@@ -2789,27 +2789,6 @@
           }
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "<"
-            },
-            {
-              "type": "FIELD",
-              "name": "kind",
-              "content": {
-                "type": "SYMBOL",
-                "name": "storage_kind"
-              }
-            },
-            {
-              "type": "STRING",
-              "value": ">"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": "for"
         },
@@ -2979,6 +2958,23 @@
         {
           "type": "SYMBOL",
           "name": "meta_block"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "kind"
+            },
+            {
+              "type": "FIELD",
+              "name": "kind",
+              "content": {
+                "type": "SYMBOL",
+                "name": "storage_kind"
+              }
+            }
+          ]
         },
         {
           "type": "SEQ",

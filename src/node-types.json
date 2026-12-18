@@ -5658,16 +5658,6 @@
     "type": "storage_def",
     "named": true,
     "fields": {
-      "kind": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "storage_kind",
-            "named": true
-          }
-        ]
-      },
       "name": {
         "multiple": false,
         "required": true,
@@ -5715,6 +5705,16 @@
         "types": [
           {
             "type": "durability_kind",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "storage_kind",
             "named": true
           }
         ]

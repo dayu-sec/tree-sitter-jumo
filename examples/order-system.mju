@@ -65,7 +65,8 @@ interface CheckoutInterface {
   }
 }
 
-storage OrderStore<table> for Order {
+storage OrderStore for Order {
+  kind table
   durability persistent
 }
 
