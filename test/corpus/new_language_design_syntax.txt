@@ -10,7 +10,7 @@ subsystem CustomerDataVault {
     负责客户数据和咨询记录的接入、保管、查询和归档。
     """
     alias zh "数据金库"
-    tag "custody"
+    tags "custody"
   }
 
   uses module Business.DataCustody
@@ -91,40 +91,47 @@ usecase CustomerDataCustody {
           (text
             (string)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))
     (usecase_stmt
-      (ref
-        (path
-          (identifier)
-          (identifier))))))
+      (ref_list
+        (ref
+          (path
+            (identifier)
+            (identifier)))))))
 
 ==================
 Struct communication and scenario
@@ -150,7 +157,7 @@ scenario PlaceOrder {
 
   Order send OrderCreated -> ConfigHistoryInfo
 
-  alt Paid when equals(Order.status, Paid) {
+  alt Paid when Order.status == Paid {
     PaymentGateway send<async> PaymentSucceeded -> Order
   }
 }
@@ -247,14 +254,16 @@ scenario PlaceOrder {
     (scenario_stmt
       (scenario_alt_block
         (identifier)
-        (predicate_call
-          (predicate_name)
-          (path
-            (identifier)
-            (identifier))
-          (expr
-            (path
-              (identifier))))
+        (condition
+          (compare_condition
+            (expr
+              (path
+                (identifier)
+                (identifier)))
+            (compare_op)
+            (expr
+              (path
+                (identifier)))))
         (scenario_stmt
           (scenario_send_stmt
             (ref
@@ -278,9 +287,8 @@ retry_policy ClusterSyncRetry {
 }
 
 flow ConfigPublish when not_empty(PublishConfig.content) {
-  trigger PublishConfig
 
-  step Persist -> ConfigDataChangeEvent {
+  step Persist by PublishConfig -> ConfigDataChangeEvent {
     call ConfigPersist.PublishConfig {
       retry ClusterSyncRetry
       timeout 30s -> ConfigPublishFailed
@@ -294,7 +302,7 @@ flow ConfigPublish when not_empty(PublishConfig.content) {
 
   react<async> ConfigDataChangeEvent {
     step ClusterSync {
-      call ConfigNotify.NotifyClusterMembers with {
+      call ConfigNotify.NotifyClusterMembers {
         retry {
           max 3
           backoff linear from 1s step 2s
@@ -324,18 +332,17 @@ verify Success for flow ConfigPublish {
         (integer))))
   (flow_def
     (identifier)
-    (predicate_call
-      (predicate_name)
-      (path
-        (identifier)
-        (identifier)))
-    (flow_stmt
-      (ref
+    (condition
+      (not_empty_condition
         (path
+          (identifier)
           (identifier))))
     (flow_stmt
       (step_def
         (identifier)
+        (ref
+          (path
+            (identifier)))
         (ref
           (path
             (identifier)))
@@ -358,11 +365,11 @@ verify Success for flow ConfigPublish {
         (step_stmt
           (match_block
             (match_arm
-              (predicate_call
-                (predicate_name)
-                (path
-                  (identifier)
-                  (identifier)))
+              (condition
+                (not_empty_condition
+                  (path
+                    (identifier)
+                    (identifier))))
               (ref
                 (path
                   (identifier))))
@@ -436,7 +443,7 @@ Region and topology
 region<page> DailyAuditReportPage {
   meta {
     label zh "每日审计报告"
-    tag "audit"
+    tags "audit"
   }
 
   orientation vertical
@@ -446,8 +453,7 @@ region<page> DailyAuditReportPage {
   repeat RowRegion for row in AuditReport.rows separator "," when "not last"
 }
 
-impl DailyAuditReportState for DailyAuditReportPage
-bind Business.AccessAuditReport to DailyAuditReportPage
+bind view Business.AccessAuditReport to DailyAuditReportPage
 
 node AccessAudit {
   meta {
@@ -469,7 +475,7 @@ network AuditNetwork {
 }
 
 link<network> AppServiceNetwork -> AuditNetwork
-bind WormAuditStore to AccessAudit with topology
+bind deploy WormAuditStore to AccessAudit with topology
 
 ---
 
@@ -509,17 +515,11 @@ bind WormAuditStore to AccessAudit with topology
             (string))
           (text
             (string))))))
-  (view_impl_def
+  (simple_binding
     (ref
       (path
+        (identifier)
         (identifier)))
-    (identifier))
-  (simple_binding
-    (binding_source
-      (ref
-        (path
-          (identifier)
-          (identifier))))
     (identifier))
   (node_def
     (identifier)

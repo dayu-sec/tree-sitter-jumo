@@ -1,0 +1,487 @@
+==================
+Model version, invariant
+==================
+
+model_version 2
+
+struct Issue {
+  unique id: String
+  system_instance_id: String
+  title: String
+  status: IssueStatus
+  assignee_id: String
+}
+
+state IssueStatus {
+  Open
+  InProgress
+}
+
+invariant IssueActiveNeedsAssignee on Issue {
+  description "active issue requires assignee"
+  required id, title, status
+  require {
+    Issue.title != ""
+  }
+  when status in [InProgress] require assignee_id != ""
+  same system_instance_id as Identity.CustomerAccount.system_instance_id
+}
+
+---
+
+(source_file
+  (model_version_directive
+    (version_literal))
+  (struct_def
+    (identifier)
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))))
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))))
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))))
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))))
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier))))))
+  (state_def
+    (identifier)
+    (state_value
+      (identifier))
+    (state_value
+      (identifier)))
+  (invariant_def
+    (identifier)
+    (ref
+      (path
+        (identifier)))
+    (invariant_stmt
+      (text
+        (string)))
+    (invariant_stmt
+      (identifier_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    (invariant_stmt
+      (invariant_require_block
+        (condition
+          (compare_condition
+            (expr
+              (path
+                (identifier)
+                (identifier)))
+            (compare_op)
+            (expr
+              (literal
+                (text
+                  (string))))))))
+    (invariant_stmt
+      (invariant_when_require
+        (condition
+          (in_condition
+            (path
+              (identifier))
+            (identifier_list
+              (identifier))))
+        (condition
+          (compare_condition
+            (expr
+              (path
+                (identifier)))
+            (compare_op)
+            (expr
+              (literal
+                (text
+                  (string))))))))
+    (invariant_stmt
+      (invariant_same
+        (identifier)
+        (path
+          (identifier)
+          (identifier)
+          (identifier))))))
+
+==================
+Integration verify and action forms
+==================
+
+usecase TrackIssue {
+  group IssueLifecycle
+  actor Customer, Agent
+  on IssueSubmitted, IssueTriaged
+  trigger SubmitIssue, TriageIssue
+  screen IssuePage, DetailPage
+  outcome Issue, IssueActivity
+  flow SubmitIssueFlow, TriageIssueFlow
+  scenario MainScenario
+  verify IntegrationOk
+}
+
+flow Actions {
+  step Process by SubmitIssue {
+    set Issue.status = InProgress
+    change Issue.count += 1
+    change Issue.status = Closed
+    on IssueSubmitted when status is Open {
+      set Issue.status = Closed
+    }
+    on PaymentResult when status == Paid && amount > 100 {
+      next Done
+    }
+    next Done
+  }
+  step<stop> Done {
+  }
+}
+
+verify IntegrationOk for usecase TrackIssue {
+  given {
+    SubmitIssue.id = "i-1"
+  }
+  given for Issue {
+    status = Open
+  }
+  flow SubmitIssueFlow
+  flow TriageIssueFlow when TriageIssue
+  mock Gateway.Pay -> PaymentSucceeded {
+    order = Issue.id
+  }
+  when SubmitIssue
+  expect {
+    emitted IssueSubmitted
+    Issue.status == InProgress
+  }
+  permission {
+    allow Customer SubmitIssue
+    deny Customer TriageIssue
+  }
+  isolation {
+    system_instance_id across Issue, CustomerAccount
+  }
+  isolation system_instance_id across Issue, CustomerAccount
+  ensure_no_violation invariants
+}
+
+region<page> IssuePage {
+  orientation vertical
+  contains Header
+  layout scrollable
+  on activate emit Open
+  on scroll to bottom emit LoadMore
+  on zoom in emit ZoomIn
+}
+
+---
+
+(source_file
+  (usecase_def
+    (identifier)
+    (usecase_stmt
+      (identifier))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (usecase_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier))))))
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (step_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (step_stmt
+          (set_stmt
+            (path
+              (identifier)
+              (identifier))
+            (expr
+              (path
+                (identifier)))))
+        (step_stmt
+          (change_stmt
+            (path
+              (identifier)
+              (identifier))
+            (expr
+              (literal
+                (integer)))))
+        (step_stmt
+          (change_stmt
+            (path
+              (identifier)
+              (identifier))
+            (expr
+              (path
+                (identifier)))))
+        (step_stmt
+          (on_block
+            (ref
+              (path
+                (identifier)))
+            (condition
+              (is_condition
+                (path
+                  (identifier))
+                (path
+                  (identifier))))
+            (action_stmt
+              (set_stmt
+                (path
+                  (identifier)
+                  (identifier))
+                (expr
+                  (path
+                    (identifier)))))))
+        (step_stmt
+          (on_block
+            (ref
+              (path
+                (identifier)))
+            (condition
+              (and_condition
+                (condition
+                  (compare_condition
+                    (expr
+                      (path
+                        (identifier)))
+                    (compare_op)
+                    (expr
+                      (path
+                        (identifier)))))
+                (condition
+                  (compare_condition
+                    (expr
+                      (path
+                        (identifier)))
+                    (compare_op)
+                    (expr
+                      (literal
+                        (integer)))))))
+            (action_stmt
+              (next_stmt
+                (identifier)))))
+        (step_stmt
+          (next_stmt
+            (identifier)))))
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier))))
+  (verify_def
+    (identifier)
+    (ref
+      (path
+        (identifier)))
+    (verify_stmt
+      (given_block
+        (given_stmt
+          (path
+            (identifier)
+            (identifier))
+          (assign_op)
+          (expr
+            (literal
+              (text
+                (string)))))))
+    (verify_stmt
+      (given_scoped_block
+        (ref
+          (path
+            (identifier)))
+        (given_stmt
+          (path
+            (identifier))
+          (assign_op)
+          (expr
+            (path
+              (identifier))))))
+    (verify_stmt
+      (verify_flow_stmt
+        (ref
+          (path
+            (identifier)))))
+    (verify_stmt
+      (verify_flow_stmt
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (verify_stmt
+      (mock_stmt
+        (op_path
+          (path
+            (identifier)
+            (identifier)))
+        (mock_outcome
+          (ref
+            (path
+              (identifier))))
+        (mock_body
+          (assignment
+            (identifier)
+            (expr
+              (path
+                (identifier)
+                (identifier)))))))
+    (verify_stmt
+      (when_stmt
+        (ref
+          (path
+            (identifier)))))
+    (verify_stmt
+      (expect_block
+        (condition
+          (emitted_condition
+            (path
+              (identifier))))
+        (condition
+          (compare_condition
+            (expr
+              (path
+                (identifier)
+                (identifier)))
+            (compare_op)
+            (expr
+              (path
+                (identifier)))))))
+    (verify_stmt
+      (permission_block
+        (permission_stmt
+          (ref
+            (path
+              (identifier)))
+          (ref
+            (path
+              (identifier))))
+        (permission_stmt
+          (ref
+            (path
+              (identifier)))
+          (ref
+            (path
+              (identifier))))))
+    (verify_stmt
+      (isolation_block
+        (isolation_stmt
+          (identifier)
+          (ref_list
+            (ref
+              (path
+                (identifier)))
+            (ref
+              (path
+                (identifier)))))))
+    (verify_stmt
+      (isolation_inline
+        (isolation_stmt
+          (identifier)
+          (ref_list
+            (ref
+              (path
+                (identifier)))
+            (ref
+              (path
+                (identifier)))))))
+    (verify_stmt
+      (ensure_no_violation_stmt
+        (identifier))))
+  (region_def
+    (region_kind)
+    (identifier)
+    (region_stmt
+      (orientation_kind))
+    (region_stmt
+      (region_contains_stmt
+        (identifier)))
+    (region_stmt
+      (layout_kind))
+    (region_stmt
+      (interaction_kind)
+      (identifier))
+    (region_stmt
+      (interaction_kind)
+      (identifier)
+      (identifier)
+      (identifier))
+    (region_stmt
+      (interaction_kind)
+      (identifier)
+      (identifier))))

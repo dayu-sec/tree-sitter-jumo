@@ -3,7 +3,7 @@ Architecture and verify
 ==================
 
 cap PaymentGateway {
-  async op CreatePaymentIntent {
+  op<async> CreatePaymentIntent {
     input PaymentIntent
     ack PaymentIntentAccepted
     result PaymentSucceeded
@@ -42,6 +42,7 @@ verify Success for flow Checkout {
   (capability_def
     name: (identifier)
     (operation_def
+      strategy: (op_strategy)
       name: (identifier)
       (operation_stmt
         input: (path

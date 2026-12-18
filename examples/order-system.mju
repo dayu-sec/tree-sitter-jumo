@@ -4,6 +4,14 @@ struct Order {
   status: OrderStatus
 }
 
+struct Cart {
+  unique id
+}
+
+struct RedisConfig {
+  ttl_seconds
+}
+
 state OrderStatus {
   Created
   Paid
@@ -14,22 +22,32 @@ event PaymentSucceeded {
   order
 }
 
-failure PaymentFailure : PaymentError {
-  identity PaymentError.payment_timeout
+event PaymentPendingMarked {
+}
+
+event PaymentIntentAccepted {
+}
+
+failure PaymentFailure {
+  identity payment_timeout
   description "Payment gateway did not respond in time"
   tag timeout
 }
 
 failure_policy PaymentTimeoutPolicy<PaymentFailure> {
-  payment_timeout: then emit PaymentPendingMarked
+  payment_timeout:
+  then emit PaymentPendingMarked
 }
 
 message<command> SubmitOrder {
   cart
 }
 
-command LegacyCommand {
-  data
+message<response> CheckoutAccepted {
+}
+
+service Checkout {
+  kind bin<http>
 }
 
 actor Customer {
@@ -51,29 +69,29 @@ storage OrderStore<table> for Order {
   durability persistent
 }
 
-config CheckoutRuntimeConfig for Checkout {
+config CheckoutRuntimeConfig for service Checkout {
   redis: RedisConfig {
     required ttl_seconds
     default {
-      ttl_seconds 1800
+      ttl_seconds = 1800
     }
   }
 }
 
 dataflow OrderDataflow {
-  node<message> SubmitOrder
-  node<storage> OrderStore
-  node<cap> PaymentGateway
+  stage<message> SubmitOrder
+  stage<storage> OrderStore
+  stage<cap> PaymentGateway
   edge<write> SubmitOrder -> OrderStore {
     data Order.id, Order.status
   }
 }
 
-target<bin, http> {
-  name "checkout_service"
+target checkout_service {
+  kind bin<http>
 }
 
-bind CheckoutInterface by protocol<http> {
+bind interface CheckoutInterface by protocol<http> {
   entry checkout {
     route POST "/checkout/orders"
     input SubmitOrder
@@ -81,16 +99,16 @@ bind CheckoutInterface by protocol<http> {
   }
 }
 
-bind OrderStore to sqldb<postgres> {
-  table orders
-  primary_key id
-  index user
+bind storage OrderStore to sqldb<postgres> {
+  table = orders
+  primary_key = id
+  index = user
 }
 
-bind CheckoutRuntimeConfig to file<toml> {
+bind config CheckoutRuntimeConfig to file<toml> {
   path {
-    env CHECKOUT_CONFIG_PATH
-    default "/etc/checkout/config.toml"
+    env = CHECKOUT_CONFIG_PATH
+    default = "/etc/checkout/config.toml"
   }
 }
 
@@ -102,7 +120,7 @@ lifecycle OrderLifecycle for Order.status {
 }
 
 cap PaymentGateway {
-  async op CreatePaymentIntent {
+  op<async> CreatePaymentIntent {
     input Order
     ack PaymentIntentAccepted
     result PaymentSucceeded
@@ -116,7 +134,7 @@ module Checkout {
   layer Application
   depends Order
   depends PaymentGateway
-  provides CheckoutInterface by protocol<http>
+  provides CheckoutInterface
 }
 
 module PaymentAdapter {
@@ -126,16 +144,15 @@ module PaymentAdapter {
 
 flow Checkout {
   actor Customer
-  trigger SubmitOrder
 
   depends Order
   creates Order
 
   require {
-    SubmitOrder.cart
+    not_empty(SubmitOrder.cart)
   }
 
-  step CreateOrder {
+  step<stop> CreateOrder by SubmitOrder {
     create Order {
       status = Created
       user = SubmitOrder.actor.id
@@ -145,7 +162,7 @@ flow Checkout {
 
 verify Success for flow Checkout {
   given {
-    SubmitOrder.cart = Cart.id
+    SubmitOrder.cart = "cart-1"
   }
 
   mock PaymentGateway.CreatePaymentIntent -> PaymentSucceeded {

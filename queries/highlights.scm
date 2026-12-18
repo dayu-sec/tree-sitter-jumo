@@ -41,8 +41,7 @@
   "contains"
   "repeat"
   "separator"
-  "impl"
-  "profile"
+  "stack"
   "react"
   "lane"
   "in"
@@ -71,6 +70,16 @@
   "result"
   "calls"
   "trigger"
+  "on"
+  "screen"
+  "group"
+  "stage"
+  "service"
+  "view"
+  "deploy"
+  "emitted"
+  "matches"
+  "not_empty"
   "require"
   "step"
   "normal"
@@ -87,7 +96,6 @@
   "create"
   "emit"
   "change"
-  "goto"
   "next"
   "given"
   "mock"
@@ -99,8 +107,6 @@
   "implements"
   "uses"
   "provides"
-  "responsible_for"
-  "not_responsible_for"
   "title"
   "context"
   "choose"
@@ -204,7 +210,6 @@
 (failure_def name: (identifier) @type.definition)
 (failure_policy_def name: (identifier) @type.definition)
 (message_def name: (identifier) @type.definition)
-(command_def name: (identifier) @type.definition)
 (actor_def name: (identifier) @type.definition)
 (lifecycle_def name: (identifier) @type.definition)
 (capability_def name: (identifier) @type.definition)
@@ -213,6 +218,7 @@
 (usecase_def name: (identifier) @type.definition)
 (scenario_def name: (identifier) @type.definition)
 (subsystem_def name: (identifier) @type.definition)
+(service_def name: (identifier) @type.definition)
 (module_def name: (identifier) @type.definition)
 (decision_def name: (identifier) @type.definition)
 (interface_def name: (identifier) @type.definition)
@@ -224,7 +230,7 @@
 (resource_def name: (identifier) @type.definition)
 (network_def name: (identifier) @type.definition)
 (assembly_def name: (identifier) @type.definition)
-(profile_def name: (identifier) @type.definition)
+(stack_def name: (identifier) @type.definition)
 
 (interface_entry name: (identifier) @type.definition)
 (config_item name: (identifier) @property)

@@ -6,7 +6,7 @@ lexicon {
   term Gateway { aliases "GateWay", "WarpGateway" }
 }
 
-command PauseAgent = OperatorRequest {
+message<command> PauseAgent = OperatorRequest {
   agent_id: String
 }
 
@@ -27,7 +27,9 @@ struct X {
         (string))
       alias: (text
         (string))))
-  (command_def
+  (message_def
+    roles: (message_role_list
+      (message_role))
     name: (identifier)
     view: (ref
       (path

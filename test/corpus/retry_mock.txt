@@ -1,0 +1,51 @@
+==================
+Mock retry outcome
+==================
+
+verify RetryOk for flow Checkout {
+  mock Gateway.Pay -> retry 2 -> PaymentSucceeded {
+    order = Order.id
+  }
+  when SubmitOrder
+  expect {
+    emitted PaymentSucceeded
+  }
+}
+
+---
+
+(source_file
+  (verify_def
+    (identifier)
+    (ref
+      (path
+        (identifier)))
+    (verify_stmt
+      (mock_stmt
+        (op_path
+          (path
+            (identifier)
+            (identifier)))
+        (mock_outcome
+          (integer)
+          (ref
+            (path
+              (identifier))))
+        (mock_body
+          (assignment
+            (identifier)
+            (expr
+              (path
+                (identifier)
+                (identifier)))))))
+    (verify_stmt
+      (when_stmt
+        (ref
+          (path
+            (identifier)))))
+    (verify_stmt
+      (expect_block
+        (condition
+          (emitted_condition
+            (path
+              (identifier))))))))

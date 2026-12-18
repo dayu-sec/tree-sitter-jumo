@@ -1,0 +1,119 @@
+==================
+Step when guard and handler
+==================
+
+flow Guarded {
+  step<stop> Start by SubmitOrder {
+    when Order.status == Created
+    on PaymentSucceeded
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (step_stmt
+          (step_guard
+            (condition
+              (compare_condition
+                (expr
+                  (path
+                    (identifier)
+                    (identifier)))
+                (compare_op)
+                (expr
+                  (path
+                    (identifier)))))))
+        (step_stmt
+          (on_stmt
+            (ref
+              (path
+                (identifier)))))))))
+
+==================
+Flow when and match full conditions
+==================
+
+flow FullCondition when Submit.amount != 0 && Submit.id in [a, b] {
+  step<stop> Route by Submit {
+    match {
+      Submit.amount > 100 || Submit.id != "skip" -> Target
+      _ -> Fallback
+    }
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (condition
+      (and_condition
+        (condition
+          (compare_condition
+            (expr
+              (path
+                (identifier)
+                (identifier)))
+            (compare_op)
+            (expr
+              (literal
+                (integer)))))
+        (condition
+          (in_condition
+            (path
+              (identifier)
+              (identifier))
+            (identifier_list
+              (identifier)
+              (identifier))))))
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (step_stmt
+          (match_block
+            (match_arm
+              (condition
+                (or_condition
+                  (condition
+                    (compare_condition
+                      (expr
+                        (path
+                          (identifier)
+                          (identifier)))
+                      (compare_op)
+                      (expr
+                        (literal
+                          (integer)))))
+                  (condition
+                    (compare_condition
+                      (expr
+                        (path
+                          (identifier)
+                          (identifier)))
+                      (compare_op)
+                      (expr
+                        (literal
+                          (text
+                            (string))))))))
+              (ref
+                (path
+                  (identifier))))
+            (match_arm
+              (ref
+                (path
+                  (identifier))))))))))

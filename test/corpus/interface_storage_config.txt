@@ -19,11 +19,11 @@ storage CartCache<cache> for Cart {
   durability transient
 }
 
-config CheckoutConfig for Checkout {
+config CheckoutConfig for service Checkout {
   redis: RedisConfig {
     required ttl_seconds
     default {
-      ttl_seconds 1800
+      ttl_seconds = 1800
     }
     validate "ttl must be positive"
   }

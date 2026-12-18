@@ -1,0 +1,70 @@
+==================
+Service, subsystem and target wiring
+==================
+
+service checkout {
+  kind service<http>
+  exposes CheckoutInterface
+  uses module Checkout, PaymentAdapter
+}
+
+subsystem CheckoutSystem {
+  uses service checkout
+  uses module Checkout
+}
+
+target checkout_service {
+  kind bin<http>
+  uses service checkout
+  uses subsystem CheckoutSystem
+}
+
+---
+
+(source_file
+  (service_def
+    name: (identifier)
+    (service_stmt
+      kind: (service_kind)
+      surface: (service_surface))
+    (service_stmt
+      exposes: (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (service_stmt
+      modules: (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier))))))
+  (subsystem_def
+    name: (identifier)
+    (subsystem_stmt
+      items: (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (subsystem_stmt
+      items: (ref_list
+        (ref
+          (path
+            (identifier))))))
+  (target_def
+    name: (name_symbol
+      (identifier))
+    (target_stmt
+      kind: (target_kind)
+      surface: (target_surface))
+    (target_stmt
+      services: (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (target_stmt
+      subsystems: (ref_list
+        (ref
+          (path
+            (identifier)))))))

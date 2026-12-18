@@ -12,12 +12,16 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   conflicts: ($) => [
-    [$.storage_binding, $.config_binding, $.binding_source],
     [$.bare_config_value, $.config_field_ref],
+    [$.on_stmt, $.on_block],
   ],
 
   rules: {
-    source_file: ($) => repeat($._item),
+    source_file: ($) => repeat(choice($.model_version_directive, $._item)),
+
+    model_version_directive: ($) => seq("model_version", field("version", $.version_literal)),
+
+    version_literal: (_$) => /[0-9]+(\.[0-9]+)*/, 
 
     // ── Comments ──────────────────────────────────────────────────
     comment: (_$) =>
@@ -33,7 +37,6 @@ module.exports = grammar({
         $.failure_def,
         $.failure_policy_def,
         $.message_def,
-        $.command_def,
         $.actor_def,
         $.lifecycle_def,
         $.capability_def,
@@ -42,6 +45,7 @@ module.exports = grammar({
         $.usecase_def,
         $.scenario_def,
         $.subsystem_def,
+        $.service_def,
         $.layer_def,
         $.dependency_rule_def,
         $.module_def,
@@ -54,7 +58,6 @@ module.exports = grammar({
         $.simple_binding,
         $.binding_def,
         $.region_def,
-        $.view_impl_def,
         $.retry_policy_def,
         $.lexicon_def,
         $.node_def,
@@ -62,7 +65,8 @@ module.exports = grammar({
         $.network_def,
         $.link_def,
         $.assembly_def,
-        $.profile_def,
+        $.stack_def,
+        $.invariant_def,
       ),
 
     // ── Meta ──────────────────────────────────────────────────────
@@ -74,9 +78,7 @@ module.exports = grammar({
         seq("summary", field("locale", $.locale), field("value", $.text)),
         seq("description", field("locale", $.locale), field("value", $.text)),
         seq("alias", field("locale", $.locale), field("value", $.text)),
-        seq("tag", field("tag", $.text)),
         seq("tags", field("tags", commaSep1(field("tag", $.text)))),
-        $.setting,
       ),
 
     // ── Usecase ───────────────────────────────────────────────────
@@ -86,12 +88,15 @@ module.exports = grammar({
     usecase_stmt: ($) =>
       choice(
         $.meta_block,
-        seq("actor", field("actor", $.ref)),
-        seq("trigger", field("trigger", $.ref)),
-        seq("outcome", field("outcome", $.ref)),
-        seq("flow", field("flow", $.ref)),
-        seq("scenario", field("scenario", $.ref)),
-        seq("verify", field("verify", $.ref)),
+        seq("actor", field("actor", $.ref_list)),
+        seq("on", field("trigger", $.ref_list)),
+        seq("trigger", field("trigger", $.ref_list)),
+        seq("screen", field("screen", $.ref_list)),
+        seq("group", field("group", $.identifier)),
+        seq("outcome", field("outcome", $.ref_list)),
+        seq("flow", field("flow", $.ref_list)),
+        seq("scenario", field("scenario", $.ref_list)),
+        seq("verify", field("verify", $.ref_list)),
         $.usecase_variant_def,
         $.usecase_failure_def,
       ),
@@ -103,7 +108,7 @@ module.exports = grammar({
       seq("failure", field("name", $.identifier), "{", repeat($.usecase_variant_stmt), "}"),
 
     usecase_variant_stmt: ($) =>
-      choice(seq("when", field("predicate", $.predicate_call)), seq("outcome", field("outcome", $.ref)), $.meta_block),
+      choice(seq("when", field("predicate", $.predicate_call)), seq("outcome", field("outcome", $.ref_list)), $.meta_block),
 
     // ── Subsystem ─────────────────────────────────────────────────
     subsystem_def: ($) =>
@@ -117,7 +122,25 @@ module.exports = grammar({
       ),
 
     subsystem_stmt: ($) =>
-      choice($.meta_block, seq("uses", "module", field("modules", $.ref_list)), seq("uses", field("items", $.ref_list)), $.setting),
+      choice($.meta_block, seq("uses", choice("module", "service", "flow"), field("items", $.ref_list))),
+
+    // ── Service ───────────────────────────────────────────────────
+    service_def: ($) =>
+      seq(
+        "service",
+        field("name", choice($.identifier, $.external_symbol)),
+        "{",
+        repeat($.service_stmt),
+        "}",
+      ),
+
+    service_stmt: ($) =>
+      choice(
+        $.meta_block,
+        seq("kind", field("kind", $.service_kind), optional(angle(field("surface", $.service_surface)))),
+        seq("exposes", field("exposes", $.ref_list)),
+        seq("uses", "module", field("modules", $.ref_list)),
+      ),
 
     // ── Struct ────────────────────────────────────────────────────
     struct_def: ($) =>
@@ -203,7 +226,7 @@ module.exports = grammar({
       seq(
         "alt",
         field("name", $.identifier),
-        optional(seq("when", field("predicate", $.predicate_call))),
+        optional(seq("when", field("condition", $.condition))),
         "{",
         repeat($.scenario_stmt),
         "}",
@@ -267,17 +290,6 @@ module.exports = grammar({
 
     message_role: (_$) => choice("command", "query", "response", "ui"),
 
-    // ── Command (legacy) ──────────────────────────────────────────
-    command_def: ($) =>
-      seq(
-        "command",
-        field("name", $.identifier),
-        optional(seq("=", field("view", $.ref))),
-        "{",
-        repeat(choice($.meta_block, $.field_def)),
-        "}",
-      ),
-
     lexicon_def: ($) => seq("lexicon", "{", repeat($.lexicon_term_def), "}"),
 
     lexicon_term_def: ($) =>
@@ -324,7 +336,6 @@ module.exports = grammar({
         seq("input", field("input", $.ref)),
         seq("output", field("output", $.ref)),
         seq("calls", field("calls", $.ref)),
-        $.setting,
       ),
 
     // ── Storage ───────────────────────────────────────────────────
@@ -354,7 +365,7 @@ module.exports = grammar({
 
     // ── Config ────────────────────────────────────────────────────
     config_def: ($) =>
-      seq("config", field("name", $.identifier), "for", field("target", $.ref), "{", repeat($.config_stmt), "}"),
+      seq("config", field("name", $.identifier), "for", "service", field("target", $.ref), "{", repeat($.config_stmt), "}"),
 
     config_stmt: ($) => choice($.meta_block, $.config_item, seq("validate", field("validate", choice($.condition, $.text)))),
 
@@ -375,7 +386,7 @@ module.exports = grammar({
     dataflow_stmt: ($) => choice($.meta_block, $.data_node_stmt, $.data_edge_stmt),
 
     data_node_stmt: ($) =>
-      seq("node", angle(field("kind", $.data_node_kind)), field("target", $.ref), optional(seq("{", repeat($.data_node_body), "}"))),
+      seq("stage", angle(field("kind", $.data_node_kind)), field("target", $.ref), optional(seq("{", repeat($.data_node_body), "}"))),
 
     data_node_body: ($) => choice($.meta_block, $.setting),
 
@@ -402,28 +413,35 @@ module.exports = grammar({
     target_def: ($) =>
       seq(
         "target",
-        "<",
-        field("kind", $.target_kind),
-        optional(seq(",", field("surface", $.target_surface))),
-        ">",
         optional(field("name", $.name_symbol)),
         "{",
         repeat($.target_stmt),
         "}",
       ),
 
-    target_stmt: ($) => choice(seq("modules", field("modules", $.ref_list)), seq("subsystem", field("subsystem", $.identifier)), $.setting),
+    target_stmt: ($) =>
+      choice(
+        seq("kind", field("kind", $.target_kind), optional(angle(field("surface", $.target_surface)))),
+        seq("modules", field("modules", $.ref_list)),
+        seq("uses", "service", field("services", $.ref_list)),
+        seq("uses", "subsystem", field("subsystems", $.ref_list)),
+        $.setting,
+      ),
 
     target_kind: (_$) => choice("bin", "lib", "mod", "site", "app", "platform"),
 
     target_surface: (_$) => choice("http", "grpc", "cli", "queue", "call", "web", "desktop", "mobile"),
+
+    service_kind: (_$) => choice("service", "worker", "web", "client"),
+
+    service_surface: (_$) => choice("http", "grpc", "cli", "queue", "call", "web", "desktop", "mobile"),
 
     // ── Binding ───────────────────────────────────────────────────
     binding_def: ($) =>
       choice($.interface_binding, $.storage_binding, $.config_binding),
 
     interface_binding: ($) =>
-      seq("bind", field("interface", $.ref), optional(seq("by", field("protocol", $.protocol_binding))), "{", repeat($.interface_binding_entry), "}"),
+      seq("bind", "interface", field("interface", $.ref), optional(seq("by", field("protocol", $.protocol_binding))), "{", repeat($.interface_binding_entry), "}"),
 
     interface_binding_entry: ($) => seq("entry", field("name", $.identifier), "{", repeat($.interface_binding_stmt), "}"),
 
@@ -434,40 +452,60 @@ module.exports = grammar({
         prec(1, seq("output", field("type", $.ref), "status", field("status", $.integer))),
         seq("output", field("type", $.ref)),
         seq("status", field("status_ref", $.ref), field("status", $.integer)),
+        seq("outcome", field("outcome", $.identifier), "on", field("event", $.ref)),
+        seq("auth", field("auth", $.ref)),
+        seq("identity", field("identity", $.ref)),
         $.setting,
       ),
 
     storage_binding: ($) =>
-      seq("bind", field("storage", $.ref), "to", field("adapter", $.storage_adapter), "{", repeat($.storage_binding_stmt), "}"),
+      seq("bind", "storage", field("storage", $.ref), "to", field("adapter", $.storage_adapter), "{", repeat($.storage_binding_stmt), "}"),
 
     storage_adapter: ($) => seq(field("kind", $.storage_adapter_kind), angle(field("target", $.name_symbol))),
 
     storage_adapter_kind: (_$) => choice("cache", "sqldb", "document", "key_value", "search", "queue", "object", "graph"),
 
     storage_binding_stmt: ($) =>
-      choice(seq("table", field("table", $.identifier)), seq("primary_key", field("primary_key", $.identifier)), seq("index", field("index", $.identifier)), $.setting),
+      choice(
+        seq("table", "=", field("table", choice($.path, $.text))),
+        seq("primary_key", "=", field("primary_key", $.path)),
+        seq("index", "=", field("index", $.path)),
+        $.setting,
+      ),
 
     config_binding: ($) =>
-      seq("bind", field("config", $.ref), "to", field("provider", $.config_provider), "{", repeat($.config_binding_stmt), "}"),
+      seq("bind", "config", field("config", $.ref), "to", field("provider", $.config_provider), "{", repeat($.config_binding_stmt), "}"),
 
     config_provider: ($) => choice(seq("file", angle(field("format", $.config_file_format))), "env"),
 
     config_file_format: (_$) => choice("toml", "yaml", "json"),
 
-    config_binding_stmt: ($) => choice($.path_binding, $.content_binding, seq("reload", field("reload", $.identifier)), $.setting),
+    config_binding_stmt: ($) =>
+      choice($.path_binding, $.content_binding, seq("reload", "=", field("reload", $.identifier)), $.setting),
 
     path_binding: ($) => seq("path", "{", repeat($.path_binding_stmt), "}"),
 
     path_binding_stmt: ($) =>
-      choice(seq("env", field("env", $.identifier)), seq("default", field("default", $.text)), seq("required", field("required", $.boolean))),
+      choice(
+        seq("env", "=", field("env", $.identifier)),
+        seq("default", "=", field("default", $.text)),
+        seq("required", "=", field("required", $.boolean)),
+      ),
 
     content_binding: ($) => seq("content", "{", repeat($.content_binding_stmt), "}"),
 
     content_binding_stmt: ($) =>
-      choice(seq("encoding", field("encoding", $.identifier)), seq("expand", angle(field("field", $.identifier)), field("expand", $.boolean)), seq("strict_unknown_fields", field("strict", $.boolean))),
+      choice(
+        seq("encoding", "=", field("encoding", $.identifier)),
+        seq("expand", angle(field("field", $.identifier)), "=", field("expand", $.boolean)),
+        seq("strict_unknown_fields", "=", field("strict", $.boolean)),
+      ),
 
     simple_binding: ($) =>
-      prec(2, seq("bind", field("source", $.binding_source), "to", field("target", $.identifier), optional(seq("with", field("view", $.identifier))))),
+      choice(
+        seq("bind", "view", field("source", $.ref), "to", field("target", $.identifier)),
+        seq("bind", "deploy", field("source", $.binding_source), "to", field("target", $.identifier), optional(seq("with", field("topology", $.identifier)))),
+      ),
 
     // ── Lifecycle ─────────────────────────────────────────────────
     lifecycle_def: ($) =>
@@ -483,23 +521,19 @@ module.exports = grammar({
     capability_def: ($) => seq("cap", field("name", $.identifier), "{", repeat(choice($.meta_block, $.operation_def)), "}"),
 
     operation_def: ($) =>
-      choice(
-        seq(optional("async"), "op", field("name", $.identifier), "{", repeat($.operation_stmt), "}"),
-        seq("op", optional(angle(field("strategy", $.op_strategy))), field("name", $.identifier), "{", repeat($.operation_stmt), "}"),
-      ),
+      seq("op", optional(angle(field("strategy", $.op_strategy))), field("name", $.identifier), "{", repeat($.operation_stmt), "}"),
 
     operation_stmt: ($) => choice(seq("input", field("input", $.path)), seq("ack", field("event", $.ref)), seq("result", field("event", $.ref)), $.setting),
 
     // ── Flow ──────────────────────────────────────────────────────
     flow_def: ($) =>
-      seq("flow", optional(angle(field("kind", $.identifier))), field("name", $.identifier), optional(seq("when", field("predicate", $.predicate_call))), "{", repeat($.flow_stmt), "}"),
+      seq("flow", optional(angle(field("kind", $.identifier))), field("name", $.identifier), optional(seq("when", field("condition", $.condition))), "{", repeat($.flow_stmt), "}"),
 
     flow_stmt: ($) =>
       choice(
         $.meta_block,
         $.flow_lane_def,
         seq("actor", field("actor", $.ref)),
-        seq("trigger", field("trigger", $.ref)),
         seq("depends", field("depends", $.ref_list)),
         seq("creates", field("creates", $.ref_list)),
         $.require_block,
@@ -529,15 +563,15 @@ module.exports = grammar({
 
     step_semantic: (_$) => choice("normal", "stop", "exit"),
 
-    step_stmt: ($) => choice($.step_lane_stmt, $.step_input_stmt, $.on_block, $.event_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.ensure_block, $.match_block, $.next_stmt, $.receive_stmt),
-
-    step_lane_stmt: ($) => seq("lane", field("lane", $.identifier)),
+    step_stmt: ($) => choice($.step_input_stmt, $.on_block, $.on_stmt, $.step_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.set_stmt, $.change_stmt, $.ensure_block, $.match_block, $.next_stmt, $.receive_stmt),
 
     step_input_stmt: ($) => seq("input", field("inputs", $.ref_list)),
 
-    event_guard: ($) => seq("on", field("event", $.ref)),
+    step_guard: ($) => seq("when", field("condition", $.condition)),
 
-    call_stmt: ($) => seq("call", optional("async"), field("operation", $.op_path), optional("with"), optional($.call_policy_block)),
+    on_stmt: ($) => seq("on", field("event", $.ref)),
+
+    call_stmt: ($) => seq("call", optional("async"), field("operation", $.op_path), optional($.call_policy_block)),
 
     call_policy_block: ($) => seq("{", repeat($.call_policy_stmt), "}"),
 
@@ -567,11 +601,15 @@ module.exports = grammar({
 
     on_block: ($) => seq("on", field("event", $.ref), optional(seq("when", field("condition", $.condition))), "{", repeat($.action_stmt), "}"),
 
-    action_stmt: ($) => choice($.change_stmt, $.goto_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.call_stmt, $.ensure_block, $.match_block, $.receive_stmt),
+    action_stmt: ($) => choice($.set_stmt, $.change_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.call_stmt, $.ensure_block, $.match_block, $.receive_stmt),
 
-    change_stmt: ($) => seq("change", field("target", $.path), "+=", field("value", $.expr)),
+    set_stmt: ($) => seq("set", field("target", $.path), "=", field("value", $.expr)),
 
-    goto_stmt: ($) => seq("goto", field("step", $.identifier)),
+    change_stmt: ($) =>
+      choice(
+        seq("change", field("target", $.path), "+=", field("value", $.expr)),
+        seq("change", field("target", $.path), "=", field("value", $.expr)),
+      ),
 
     next_stmt: ($) => seq("next", field("step", $.identifier)),
 
@@ -579,7 +617,7 @@ module.exports = grammar({
 
     match_block: ($) => seq("match", "{", repeat($.match_arm), "}"),
 
-    match_arm: ($) => seq(choice(field("predicate", $.predicate_call), "_"), arrow($), field("target", $.ref)),
+    match_arm: ($) => seq(choice(field("predicate", $.condition), "_"), arrow($), field("target", $.ref)),
 
     react_block: ($) =>
       seq("react", angle(field("strategy", $.react_strategy)), field("event", $.ref), "{", repeat($.step_def), "}"),
@@ -588,23 +626,90 @@ module.exports = grammar({
 
     retry_policy_def: ($) => seq("retry_policy", field("name", $.identifier), "{", repeat($.retry_stmt), "}"),
 
+    // ── Invariant ─────────────────────────────────────────────────
+    invariant_def: ($) =>
+      seq(
+        "invariant",
+        field("name", $.identifier),
+        "on",
+        field("subject", $.ref),
+        "{",
+        repeat($.invariant_stmt),
+        "}",
+      ),
+
+    invariant_stmt: ($) =>
+      choice(
+        seq("description", field("description", $.text)),
+        seq("required", field("fields", $.identifier_list)),
+        $.invariant_require_block,
+        $.invariant_require_inline,
+        $.invariant_when_require,
+        $.invariant_same,
+      ),
+
+    invariant_require_block: ($) => seq("require", "{", repeat($.condition), "}"),
+
+    invariant_require_inline: ($) => seq("require", field("condition", $.condition)),
+
+    invariant_when_require: ($) =>
+      seq("when", field("when", $.condition), "require", field("require", $.condition)),
+
+    invariant_same: ($) =>
+      seq("same", field("field", $.identifier), "as", field("target", $.path)),
+
     // ── Verify ────────────────────────────────────────────────────
     verify_def: ($) =>
-      seq("verify", field("name", $.identifier), "for", "flow", field("flow", $.ref), "{", repeat($.verify_stmt), "}"),
+      seq(
+        "verify",
+        field("name", $.identifier),
+        "for",
+        choice(seq("flow", field("flow", $.ref)), seq("usecase", field("usecase", $.ref))),
+        "{",
+        repeat($.verify_stmt),
+        "}",
+      ),
 
-    verify_stmt: ($) => choice($.given_block, $.given_inline, $.mock_stmt, $.when_stmt, $.expect_block, $.expect_inline, $.ensure_no_violation_stmt),
+    verify_stmt: ($) =>
+      choice(
+        $.meta_block,
+        $.given_block,
+        $.given_scoped_block,
+        $.given_inline,
+        $.verify_flow_stmt,
+        $.mock_stmt,
+        $.when_stmt,
+        $.expect_block,
+        $.expect_inline,
+        $.permission_block,
+        $.isolation_block,
+        $.isolation_inline,
+        $.ensure_no_violation_stmt,
+      ),
 
     given_block: ($) => seq("given", "{", repeat($.given_stmt), "}"),
+
+    given_scoped_block: ($) =>
+      seq("given", "for", field("scope", $.ref), "{", repeat($.given_stmt), "}"),
 
     given_inline: ($) => seq("given", $.given_stmt),
 
     given_stmt: ($) => seq(field("target", $.path), $.assign_op, field("value", $.expr)),
 
-    assign_op: (_$) => choice("=", ">="),
+    assign_op: (_$) => "=",
+
+    verify_flow_stmt: ($) =>
+      prec.right(seq("flow", field("run_flow", $.ref), optional(seq("when", field("trigger", $.ref))))),
 
     mock_stmt: ($) => seq("mock", field("operation", $.op_path), arrow($), $.mock_outcome, optional($.mock_body)),
 
-    mock_outcome: ($) => choice($.ref, "timeout", seq("failure", field("failure", $.ref))),
+    mock_outcome: ($) =>
+      choice(
+        $.ref,
+        "timeout",
+        seq("failure", field("failure", $.ref)),
+        seq("retry", field("retries", $.integer), arrow($), field("event", $.ref)),
+      ),
 
     mock_body: ($) => seq("{", repeat($.assignment), "}"),
 
@@ -613,6 +718,18 @@ module.exports = grammar({
     expect_block: ($) => seq("expect", "{", repeat($.condition), "}"),
 
     expect_inline: ($) => seq("expect", $.condition),
+
+    permission_block: ($) => seq("permission", "{", repeat($.permission_stmt), "}"),
+
+    permission_stmt: ($) =>
+      seq(field("access", choice("allow", "deny")), field("actor", $.ref), field("command", $.ref)),
+
+    isolation_block: ($) => seq("isolation", "{", repeat($.isolation_stmt), "}"),
+
+    isolation_inline: ($) => seq("isolation", $.isolation_stmt),
+
+    isolation_stmt: ($) =>
+      seq(field("field", $.identifier), "across", field("targets", $.ref_list)),
 
     ensure_no_violation_stmt: ($) => seq("ensure_no_violation", field("kind", $.identifier)),
 
@@ -642,9 +759,7 @@ module.exports = grammar({
         seq("depends", field("items", $.ref_list)),
         seq("uses", field("items", $.ref_list)),
         seq("implements", field("caps", $.ref_list)),
-        seq("provides", field("interface", $.ref), "by", field("protocol", $.protocol_binding)),
-        seq("responsible_for", field("responsible", $.text)),
-        seq("not_responsible_for", field("not_responsible", $.text)),
+        seq("provides", field("interface", $.ref)),
         $.setting,
       ),
 
@@ -678,7 +793,7 @@ module.exports = grammar({
         $.region_contains_stmt,
         seq("when", field("condition", choice($.condition, $.text))),
         seq("layout", field("layout", $.layout_kind)),
-        seq("on", field("interaction", $.interaction_kind), optional(field("modifier", $.identifier)), "emit", field("event", $.identifier)),
+        seq("on", field("interaction", $.interaction_kind), repeat(field("modifier", $.identifier)), "emit", field("event", $.identifier)),
         $.repeat_stmt,
         $.setting,
       ),
@@ -709,8 +824,6 @@ module.exports = grammar({
 
     separator_block_stmt: ($) => seq("separator", field("separator", $.name_symbol), optional(seq("when", field("condition", choice($.condition, $.text))))),
 
-    view_impl_def: ($) => seq("impl", field("impl", $.ref), "for", field("region", $.identifier)),
-
     region_contains_stmt: ($) =>
       seq(
         "contains",
@@ -719,7 +832,7 @@ module.exports = grammar({
         repeat(seq(",", field("region", $.identifier))),
       ),
 
-    object_property: ($) => seq(field("key", $.identifier), ":", field("value", $.value_atom), optional(",")),
+    object_property: ($) => seq(field("key", $.identifier), "=", field("value", $.value_atom), optional(",")),
 
     // ── Topology ──────────────────────────────────────────────────
     node_def: ($) => seq("node", field("name", $.identifier), optional(seq("{", repeat($.node_stmt), "}"))),
@@ -765,8 +878,10 @@ module.exports = grammar({
 
     strategy_def: ($) => seq("strategy", field("name", $.identifier), "{", repeat($.generic_block_stmt), "}"),
 
-    // ── Profile ───────────────────────────────────────────────────
-    profile_def: ($) => seq("profile", field("name", $.identifier), "for", field("target", $.ref), "{", repeat($.setting), "}"),
+    // ── Generation Stack ──────────────────────────────────────────
+    stack_def: ($) => seq("stack", field("name", $.identifier), "for", field("domain", $.path), "{", repeat(choice($.stack_target_kind, $.setting)), "}"),
+
+    stack_target_kind: ($) => seq("target", "kind", field("kind", $.target_kind), optional(angle(field("surface", $.target_surface)))),
 
     generic_block_stmt: ($) =>
       choice(
@@ -776,7 +891,36 @@ module.exports = grammar({
 
     // ── Expressions and conditions ────────────────────────────────
     condition: ($) =>
-      choice($.not_created_condition, $.includes_condition, $.in_condition, $.is_condition, $.compare_condition, $.bool_config_condition, $.bool_path_condition),
+      choice(
+        $.or_condition,
+        $.and_condition,
+        $.not_condition,
+        $.parenthesized_condition,
+        $.not_created_condition,
+        $.not_empty_condition,
+        $.includes_condition,
+        $.matches_condition,
+        $.emitted_condition,
+        $.in_condition,
+        $.is_condition,
+        $.compare_condition,
+        $.bool_config_condition,
+        $.bool_path_condition,
+      ),
+
+    or_condition: ($) => prec.left(1, seq($.condition, "||", $.condition)),
+
+    and_condition: ($) => prec.left(2, seq($.condition, "&&", $.condition)),
+
+    not_condition: ($) => prec(3, seq("!", $.condition)),
+
+    parenthesized_condition: ($) => seq("(", $.condition, ")"),
+
+    not_empty_condition: ($) => seq("not_empty", "(", field("path", $.path), ")"),
+
+    matches_condition: ($) => seq($.path, "matches", $.expr),
+
+    emitted_condition: ($) => seq("emitted", $.path, optional(seq($.compare_op, $.expr))),
 
     bool_path_condition: ($) => $.path,
 
@@ -790,7 +934,7 @@ module.exports = grammar({
 
     in_condition: ($) => seq($.path, "in", "[", $.identifier_list, "]"),
 
-    is_condition: ($) => seq($.path, "is", $.identifier),
+    is_condition: ($) => seq($.path, "is", $.path),
 
     not_created_condition: ($) => seq($.identifier, "not_created"),
 
@@ -803,11 +947,13 @@ module.exports = grammar({
         ")",
       ),
 
-    predicate_name: (_$) => choice("not_empty", "equals", "gt", "gte", "lt", "lte", "contains", "matches"),
+    predicate_name: (_$) => "not_empty",
 
     assignment: ($) => seq(field("name", $.identifier), "=", field("value", $.expr)),
 
-    expr: ($) => choice($.literal, $.runtime_call, $.config_field_ref, $.path),
+    expr: ($) => choice($.literal, $.list_expr, $.runtime_call, $.config_field_ref, $.path),
+
+    list_expr: ($) => seq("[", optional(commaSep1($.expr)), "]"),
 
     literal: ($) => choice($.text, $.integer, $.boolean),
 
@@ -816,11 +962,13 @@ module.exports = grammar({
     runtime_fn_name: (_$) => choice("now", "empty", "uuid", "node_id"),
 
     // ── Settings and values ───────────────────────────────────────
-    setting: ($) => seq(field("key", $.path), field("value", $.value)),
+    setting: ($) => seq(field("key", $.path), "=", field("value", $.value)),
 
     value: ($) => commaSep1($.value_atom),
 
-    value_atom: ($) => choice($.adapter_call, $.bare_config_value, $.config_field_ref, $.duration, $.path, $.external_symbol, $.text, $.integer, $.boolean),
+    value_atom: ($) => choice($.adapter_call, $.bare_config_value, $.config_field_ref, $.duration, $.percentage, $.path, $.text, $.integer, $.boolean),
+
+    percentage: (_$) => token(/[0-9]+%/),
 
     bare_config_value: (_$) => "config",
 
@@ -850,13 +998,17 @@ module.exports = grammar({
 
     generic_ref: ($) => seq($.path, angle(field("params", $.ref_list))),
 
-    binding_source: ($) => choice($.ref, $.external_symbol),
+    binding_source: ($) => $.ref,
 
     name_symbol: ($) => choice($.identifier, $.external_symbol),
 
     op_path: ($) => $.path,
 
-    path: ($) => seq($.identifier, repeat(seq(".", $.identifier))),
+    path: ($) =>
+      seq(
+        choice($.identifier, $.external_symbol),
+        repeat(seq(".", choice($.identifier, $.external_symbol))),
+      ),
 
     duration: (_$) => token(/[0-9]+(ms|s|m)/),
 
@@ -874,7 +1026,7 @@ module.exports = grammar({
 
     symbol: (_$) => /[@A-Za-z_][@A-Za-z0-9_\/-]*/,
 
-    external_symbol: (_$) => choice(/[A-Za-z_][A-Za-z0-9_]*-[A-Za-z0-9_\/-]*/, /@[A-Za-z0-9_\/-]+/),
+    external_symbol: (_$) => choice(/[A-Za-z_][A-Za-z0-9_]*[-/][A-Za-z0-9_\/-]*/, /@[A-Za-z0-9_\/-]+/),
 
     identifier: (_$) => /[A-Za-z_][A-Za-z0-9_]*/,
   },

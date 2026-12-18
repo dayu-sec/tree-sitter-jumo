@@ -3,23 +3,22 @@ Step input dependencies
 ==================
 
 flow ReadGateway {
-  trigger Start
-  step Read {
+  step Read by Start {
     input GatewayIdentity, WarpGateway
   }
 }
 
 ---
+
 (source_file
   (flow_def
     name: (identifier)
     (flow_stmt
-      trigger: (ref
-        (path
-          (identifier))))
-    (flow_stmt
       (step_def
         name: (identifier)
+        trigger: (ref
+          (path
+            (identifier)))
         (step_stmt
           (step_input_stmt
             inputs: (ref_list

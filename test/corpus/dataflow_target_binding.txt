@@ -3,22 +3,24 @@ Dataflow, target, binding
 ==================
 
 dataflow OrderDataflow {
-  node<message> SubmitOrder
-  node<storage> OrderStore
+  stage<message> SubmitOrder
+  stage<storage> OrderStore
   edge<write> SubmitOrder -> OrderStore {
     data Order.id, Order.status
   }
 }
 
-target<bin, http> {
-  name "checkout_service"
+target {
+  kind bin<http>
+  crate = "checkout_service"
 }
 
-target<mod> {
-  path "src/checkout"
+target {
+  kind mod
+  path = "src/checkout"
 }
 
-bind CheckoutInterface by protocol<http> {
+bind interface CheckoutInterface by protocol<http> {
   entry checkout {
     route POST "/checkout/orders"
     input SubmitOrder
@@ -26,17 +28,22 @@ bind CheckoutInterface by protocol<http> {
   }
 }
 
-bind OrderStore to sqldb<postgres> {
-  table orders
-  primary_key id
-  index user
+bind storage OrderStore to sqldb<postgres> {
+  table = orders
+  primary_key = id
+  index = user
 }
 
-bind CheckoutConfig to file<toml> {
+bind config CheckoutConfig to file<toml> {
   path {
-    env CONFIG_PATH
-    default "/etc/config.toml"
+    env = CONFIG_PATH
+    default = "/etc/config.toml"
   }
+}
+
+stack HttpRust for Global {
+  target kind bin<http>
+  language = rust
 }
 
 ---
@@ -74,8 +81,9 @@ bind CheckoutConfig to file<toml> {
               (identifier)
               (identifier)))))))
   (target_def
-    kind: (target_kind)
-    surface: (target_surface)
+    (target_stmt
+      kind: (target_kind)
+      surface: (target_surface))
     (target_stmt
       (setting
         key: (path
@@ -85,7 +93,8 @@ bind CheckoutConfig to file<toml> {
             (text
               (string)))))))
   (target_def
-    kind: (target_kind)
+    (target_stmt
+      kind: (target_kind))
     (target_stmt
       (setting
         key: (path
@@ -126,11 +135,14 @@ bind CheckoutConfig to file<toml> {
         target: (name_symbol
           (identifier)))
       (storage_binding_stmt
-        table: (identifier))
+        table: (path
+          (identifier)))
       (storage_binding_stmt
-        primary_key: (identifier))
+        primary_key: (path
+          (identifier)))
       (storage_binding_stmt
-        index: (identifier))))
+        index: (path
+          (identifier)))))
   (binding_def
     (config_binding
       config: (ref
@@ -144,4 +156,18 @@ bind CheckoutConfig to file<toml> {
             env: (identifier))
           (path_binding_stmt
             default: (text
-              (string))))))))
+              (string)))))))
+  (stack_def
+    name: (identifier)
+    domain: (path
+      (identifier))
+    (stack_target_kind
+      kind: (target_kind)
+      surface: (target_surface))
+    (setting
+      key: (path
+        (identifier))
+      value: (value
+        (value_atom
+          (path
+            (identifier)))))))
