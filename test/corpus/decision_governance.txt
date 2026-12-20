@@ -1,0 +1,42 @@
+==================
+Decision governance
+==================
+
+decision NewChoice {
+  title "new choice"
+  status accepted
+  affects Issue, IssueLifecycle
+  supersedes OldChoice
+  evidence "design review"
+  choose "new approach"
+}
+
+---
+
+(source_file
+  (decision_def
+    (identifier)
+    (decision_stmt
+      (text
+        (string)))
+    (decision_stmt
+      (identifier))
+    (decision_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))
+        (ref
+          (path
+            (identifier)))))
+    (decision_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (decision_stmt
+      (text
+        (string)))
+    (decision_stmt
+      (text
+        (string)))))

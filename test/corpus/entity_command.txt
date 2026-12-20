@@ -1,0 +1,26 @@
+==================
+Entity command op
+==================
+
+struct Issue {
+  unique id: String
+  op<command> UpdatePriority;
+}
+
+---
+
+(source_file
+  (struct_def
+    (identifier)
+    (struct_body
+      (field_def
+        (identifier)
+        (ref
+          (path
+            (identifier)))))
+    (struct_body
+      (struct_op_def
+        (struct_op_strategy)
+        (ref
+          (path
+            (identifier)))))))

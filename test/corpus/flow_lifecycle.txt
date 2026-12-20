@@ -1,0 +1,34 @@
+==================
+Flow lifecycle binding
+==================
+
+flow IssueHandlingFlow {
+  lifecycle IssueLifecycle
+  actor Identity.CustomerUser
+  step<stop> Submit by Issue.SubmitIssue {
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (flow_stmt
+      (ref
+        (path
+          (identifier)
+          (identifier))))
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)
+        (ref
+          (path
+            (identifier)
+            (identifier)))))))

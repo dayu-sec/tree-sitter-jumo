@@ -164,7 +164,7 @@ module.exports = grammar({
     struct_op_def: ($) =>
       seq(
         "op",
-        optional(angle(field("strategy", $.op_strategy))),
+        optional(angle(field("strategy", $.struct_op_strategy))),
         field("name", $.ref),
         optional(seq("(", optional($.identifier_list), ")")),
         optional(";"),
@@ -183,6 +183,8 @@ module.exports = grammar({
     send_mode: (_$) => choice("sync", "async"),
 
     op_strategy: (_$) => choice("sync", "async"),
+
+    struct_op_strategy: (_$) => choice("sync", "async", "command"),
 
     // ── State ─────────────────────────────────────────────────────
     state_def: ($) => seq("state", optional(angle(field("kind", $.identifier))), field("name", $.identifier), "{", repeat($.state_value), "}"),
@@ -538,6 +540,7 @@ module.exports = grammar({
       choice(
         $.meta_block,
         $.flow_lane_def,
+        seq("lifecycle", field("lifecycle", $.ref_list)),
         seq("actor", field("actor", $.ref)),
         seq("depends", field("depends", $.ref_list)),
         seq("creates", field("creates", $.ref_list)),
@@ -566,9 +569,9 @@ module.exports = grammar({
         "}",
       ),
 
-    step_semantic: (_$) => choice("normal", "stop", "exit"),
+    step_semantic: (_$) => choice("normal", "start", "stop", "exit", "end"),
 
-    step_stmt: ($) => choice($.step_input_stmt, $.on_block, $.on_stmt, $.step_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.set_stmt, $.change_stmt, $.ensure_block, $.match_block, $.next_stmt, $.receive_stmt),
+    step_stmt: ($) => choice($.step_input_stmt, $.on_block, $.on_stmt, $.step_guard, $.call_stmt, $.create_stmt, $.emit_stmt, $.transition_action_stmt, $.set_stmt, $.change_stmt, $.ensure_block, $.match_block, $.next_stmt, $.receive_stmt),
 
     step_input_stmt: ($) => seq("input", field("inputs", $.ref_list)),
 
@@ -604,9 +607,11 @@ module.exports = grammar({
 
     emit_stmt: ($) => seq("emit", field("event", $.ref), "{", repeat($.assignment), "}"),
 
+    transition_action_stmt: ($) => seq("transition", field("lifecycle", $.ref), "on", field("event", $.ref), "{", repeat($.assignment), "}"),
+
     on_block: ($) => seq("on", field("event", $.ref), optional(seq("when", field("condition", $.condition))), "{", repeat($.action_stmt), "}"),
 
-    action_stmt: ($) => choice($.set_stmt, $.change_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.call_stmt, $.ensure_block, $.match_block, $.receive_stmt),
+    action_stmt: ($) => choice($.set_stmt, $.change_stmt, $.next_stmt, $.create_stmt, $.emit_stmt, $.transition_action_stmt, $.call_stmt, $.ensure_block, $.match_block, $.receive_stmt),
 
     set_stmt: ($) => seq("set", field("target", $.path), "=", field("value", $.expr)),
 
@@ -775,6 +780,10 @@ module.exports = grammar({
       choice(
         $.meta_block,
         seq("title", field("title", $.text)),
+        seq("status", field("status", $.identifier)),
+        seq("affects", field("affects", $.ref_list)),
+        seq("supersedes", field("supersedes", $.ref_list)),
+        seq("evidence", field("evidence", $.text)),
         seq("context", field("context", $.text)),
         seq("choose", field("choose", $.text)),
         $.reject_stmt,

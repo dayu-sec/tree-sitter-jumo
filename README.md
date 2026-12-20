@@ -9,7 +9,7 @@ This grammar targets `.mju` files and follows the current Jumo EBNF in `jumo/doc
 It covers:
 
 - concepts: `struct`, `state`, `event`, `error`, `command`, `actor`
-- behavior: `lifecycle`, `flow`, `lane`, `step ... in ... by ...`, `step<stop|exit>`, `input`, `call`, `create`, `emit`, `on`
+- behavior: `lifecycle`, `flow`, `lane`, `step ... in ... by ...`, `step<normal|start|stop|exit|end>`, `input`, `call`, `create`, `emit`, `on`
 - verification: `verify`, `given`, `mock`, `when`, `expect`
 - architecture: `layer`, `dependency_rule`, `module`, `depends`, `implements`
 - decisions: `decision`
@@ -28,7 +28,7 @@ flow GatewayOnboardingFlow {
   step CreateInstance in CustomerServiceEngineer by AdminCreateGatewayInstance {
   }
 
-  // A later command trigger is a linear driver and keeps the predecessor edge.
+  // A later command trigger is an additional command entry root.
   step RefreshGateway in CustomerServiceEngineer by AdminRefreshGateway {
   }
 
@@ -37,7 +37,7 @@ flow GatewayOnboardingFlow {
 }
 ```
 
-`lane Name for Participant` is a flow-level declaration. `step Name in Lane` may reference a declared lane or a flow participant directly. The first `by Command` marks the flow entry and allows the legacy flow-level `trigger` statement to be omitted; later `by Event` declarations start independent signal-driven roots, while later `by Command` declarations are linear driver steps that keep the implicit fallthrough edge from their predecessor. The legacy body form `step Name { lane LaneName }` remains part of the grammar for compatibility. Semantic checks such as duplicate lanes, unsupported participants, mismatched entry triggers, command/event trigger roles, and `by` inside react steps are performed by `jumo-core`, not Tree-sitter.
+`lane Name for Participant` is a flow-level declaration. `step Name in Lane` may reference a declared lane or a flow participant directly. The first `by Command` marks the primary flow entry; later `by Command` declarations are additional independent command entries, and later `by Event` declarations start independent signal-driven roots. The legacy body form `step Name { lane LaneName }` remains part of the grammar for compatibility. Semantic checks such as duplicate lanes, unsupported participants, mismatched entry triggers, command/event trigger roles, and `by` inside react steps are performed by `jumo-core`, not Tree-sitter.
 
 ## Development
 

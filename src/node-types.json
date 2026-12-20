@@ -42,6 +42,10 @@
         {
           "type": "set_stmt",
           "named": true
+        },
+        {
+          "type": "transition_action_stmt",
+          "named": true
         }
       ]
     }
@@ -1242,6 +1246,16 @@
           }
         ]
       },
+      "affects": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ref_list",
+            "named": true
+          }
+        ]
+      },
       "choose": {
         "multiple": false,
         "required": false,
@@ -1253,6 +1267,16 @@
         ]
       },
       "context": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "text",
+            "named": true
+          }
+        ]
+      },
+      "evidence": {
         "multiple": false,
         "required": false,
         "types": [
@@ -1278,6 +1302,26 @@
         "types": [
           {
             "type": "text",
+            "named": true
+          }
+        ]
+      },
+      "status": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "supersedes": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ref_list",
             "named": true
           }
         ]
@@ -1901,6 +1945,16 @@
         ]
       },
       "depends": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ref_list",
+            "named": true
+          }
+        ]
+      },
+      "lifecycle": {
         "multiple": false,
         "required": false,
         "types": [
@@ -5533,6 +5587,10 @@
         {
           "type": "step_input_stmt",
           "named": true
+        },
+        {
+          "type": "transition_action_stmt",
+          "named": true
         }
       ]
     }
@@ -5881,7 +5939,7 @@
         "required": false,
         "types": [
           {
-            "type": "op_strategy",
+            "type": "struct_op_strategy",
             "named": true
           }
         ]
@@ -5897,6 +5955,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "struct_op_strategy",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "subsystem_def",
@@ -6120,6 +6183,42 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "transition_action_stmt",
+    "named": true,
+    "fields": {
+      "event": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
+      },
+      "lifecycle": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ref",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "assignment",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -6799,6 +6898,10 @@
     "named": false
   },
   {
+    "type": "affects",
+    "named": false
+  },
+  {
     "type": "alias",
     "named": false
   },
@@ -7024,6 +7127,10 @@
     "named": false
   },
   {
+    "type": "end",
+    "named": false
+  },
+  {
     "type": "ensure",
     "named": false
   },
@@ -7041,6 +7148,10 @@
   },
   {
     "type": "event",
+    "named": false
+  },
+  {
+    "type": "evidence",
     "named": false
   },
   {
@@ -7608,6 +7719,10 @@
     "named": false
   },
   {
+    "type": "start",
+    "named": false
+  },
+  {
     "type": "state",
     "named": false
   },
@@ -7649,6 +7764,10 @@
   },
   {
     "type": "summary",
+    "named": false
+  },
+  {
+    "type": "supersedes",
     "named": false
   },
   {

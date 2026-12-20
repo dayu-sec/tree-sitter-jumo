@@ -1,4 +1,36 @@
 ==================
+Step start/end semantics
+==================
+
+flow Bounded {
+  step<start> Begin by Start {
+    next Finish
+  }
+  step<end> Finish {
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)
+        (ref
+          (path
+            (identifier)))
+        (step_stmt
+          (next_stmt
+            (identifier)))))
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)))))
+
+==================
 Step control semantics
 ==================
 

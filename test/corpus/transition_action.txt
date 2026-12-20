@@ -1,0 +1,45 @@
+==================
+Flow step transition action
+==================
+
+flow IssueHandlingFlow {
+  lifecycle IssueLifecycle
+  step<stop> Triage by Issue.TriageIssue {
+    transition IssueLifecycle on IssueTriaged {
+      issue = Issue.id
+    }
+  }
+}
+
+---
+
+(source_file
+  (flow_def
+    (identifier)
+    (flow_stmt
+      (ref_list
+        (ref
+          (path
+            (identifier)))))
+    (flow_stmt
+      (step_def
+        (step_semantic)
+        (identifier)
+        (ref
+          (path
+            (identifier)
+            (identifier)))
+        (step_stmt
+          (transition_action_stmt
+            (ref
+              (path
+                (identifier)))
+            (ref
+              (path
+                (identifier)))
+            (assignment
+              (identifier)
+              (expr
+                (path
+                  (identifier)
+                  (identifier))))))))))

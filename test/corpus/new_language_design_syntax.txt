@@ -195,7 +195,7 @@ scenario PlaceOrder {
             (identifier)))))
     (struct_body
       (struct_op_def
-        (op_strategy)
+        (struct_op_strategy)
         (ref
           (path
             (identifier)))
