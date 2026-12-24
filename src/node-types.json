@@ -3502,6 +3502,16 @@
             "named": true
           }
         ]
+      },
+      "zone": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -7924,6 +7934,10 @@
   },
   {
     "type": "yaml",
+    "named": false
+  },
+  {
+    "type": "zone",
     "named": false
   },
   {

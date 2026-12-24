@@ -469,6 +469,7 @@ network AuditNetwork {
   meta {
     label zh "审计区"
   }
+  zone edge
   ingress internal_only
   trust_level restricted
   contains AccessAudit
@@ -545,6 +546,8 @@ bind deploy WormAuditStore to AccessAudit with topology
           (locale)
           (text
             (string)))))
+    (network_stmt
+      (identifier))
     (network_stmt
       (identifier))
     (network_stmt

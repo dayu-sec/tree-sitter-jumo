@@ -122,7 +122,7 @@ module.exports = grammar({
       ),
 
     subsystem_stmt: ($) =>
-      choice($.meta_block, seq("uses", choice("module", "service", "flow"), field("items", $.ref_list))),
+      choice($.meta_block, seq("uses", choice("module", "service", "flow", "target"), field("items", $.ref_list))),
 
     // ── Service ───────────────────────────────────────────────────
     service_def: ($) =>
@@ -864,6 +864,7 @@ module.exports = grammar({
     network_stmt: ($) =>
       choice(
         $.meta_block,
+        seq("zone", field("zone", $.identifier)),
         seq("ingress", field("ingress", $.identifier)),
         seq("trust_level", field("trust_level", $.identifier)),
         seq("contains", field("items", $.ref_list)),

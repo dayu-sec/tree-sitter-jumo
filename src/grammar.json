@@ -829,6 +829,10 @@
                 {
                   "type": "STRING",
                   "value": "flow"
+                },
+                {
+                  "type": "STRING",
+                  "value": "target"
                 }
               ]
             },
@@ -8621,6 +8625,23 @@
         {
           "type": "SYMBOL",
           "name": "meta_block"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "zone"
+            },
+            {
+              "type": "FIELD",
+              "name": "zone",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              }
+            }
+          ]
         },
         {
           "type": "SEQ",
